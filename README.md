@@ -89,6 +89,21 @@ Depois abra `http://localhost:3000` e faça login com `CUSTOM_USER`/`PASSWORD`.
 A primeira inicialização baixa e instala o MT5 — leva alguns minutos.
 O log do MT5 fica em `/config/mt5.log` (acessível no volume).
 
+## Template Easypanel (importar JSON)
+
+O arquivo [`easypanel-template.json`](easypanel-template.json) reproduz este
+serviço num painel Easypanel novo, sem digitar nada à mão:
+
+1. No painel, abra o projeto desejado e crie um serviço pelo recurso de
+   **templates** (Create from template → colar JSON).
+2. Cole o conteúdo de `easypanel-template.json` e confirme.
+3. Ajuste só o que quiser: o `PASSWORD` usa `$(rand 20)` (senha aleatória
+   gerada pelo painel) e o domínio usa `$(EASYPANEL_DOMAIN)` (domínio padrão
+   `<projeto>-<serviço>.<id>.easypanel.host` com HTTPS via letsencrypt).
+4. Faça o primeiro boot e conclua a instalação do MT5 pelo wizard no desktop.
+
+Nenhum segredo real vive neste arquivo.
+
 ## docker-compose
 
 ```bash

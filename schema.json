@@ -1,0 +1,53 @@
+{
+  "services": [
+    {
+      "data": {
+        "projectName": "metatrader",
+        "serviceName": "mt5",
+        "source": {
+          "autoDeploy": true,
+          "owner": "blazysoftware",
+          "path": "/",
+          "ref": "main",
+          "repo": "easypanel-mt5",
+          "type": "github"
+        },
+        "build": {
+          "file": "/Dockerfile",
+          "type": "dockerfile"
+        },
+        "env": "PUID=1000\nPGID=1000\nTZ=America/Sao_Paulo\nCUSTOM_USER=admin\nPASSWORD=NOVA_SENHA\nMT5_INSTALL_TIMEOUT=600",
+        "deploy": {
+          "command": null,
+          "replicas": 1,
+          "zeroDowntime": true
+        },
+        "domains": [
+          {
+            "certificateResolver": "letsencrypt",
+            "host": "metatrader-mt5.lb8hgw.easypanel.host",
+            "https": true,
+            "internalProtocol": "http",
+            "middlewares": [],
+            "path": "/",
+            "port": 3000,
+            "wildcard": false
+          }
+        ],
+        "mounts": [
+          {
+            "mountPath": "/config",
+            "name": "config",
+            "type": "volume"
+          },
+          {
+            "content": "/usr/local/bin/mt5-start.sh 2>&1 | tee /config/mt5.log\n",
+            "mountPath": "/config/.config/openbox/autostart",
+            "type": "file"
+          }
+        ]
+      },
+      "type": "app"
+    }
+  ]
+}
