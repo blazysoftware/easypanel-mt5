@@ -2,7 +2,7 @@ desktop:
   resolution:
     width: 1920
     height: 1080
-  allow_resize: true
+  allow_resize: false
   pixel_depth: 24
   gpu:
     hw3d: false
