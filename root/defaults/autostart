@@ -1,1 +1,1 @@
-/usr/local/bin/mt5-start.sh > /config/mt5.log 2>&1 &
+/usr/local/bin/mt5-start.sh 2>&1 | tee /config/mt5.log
