@@ -5,15 +5,15 @@
 FROM --platform=linux/amd64 ghcr.io/linuxserver/baseimage-kasmvnc:debianbookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
-# Wine pinned to wine-STAGING 11.7 = the exact profile MetaQuotes requires for
-# MT5 build 6283+ ("Windows 11 on Wine 11.7"). Since the MT5 update of
-# 2026-10-18, the terminal/installer false-detects stock Wine 9/10/11-stable
-# as a debugger; wine-staging 11.x with a win11 prefix is the community- and
-# MetaQuotes-blessed fix (mql5.com/en/forum/503128 + their macOS profile).
-ARG WINE_VERSION=11.7~bookworm-1
+# EXPERIMENT: wine-STABLE 11.0 vs staging 11.7 for MT5 performance.
+# Community reports staging renders much worse than stable. Risk: the MT5
+# debugger check (2026-10-18 update) may false-positive on 11.0-stable —
+# if the popup returns, revert to winehq-staging 11.7~bookworm-1.
+# Prefix stays win11 (HKCU\Software\Wine\Version) — required profile.
+ARG WINE_VERSION=11.0.0.0~bookworm-1
 
-LABEL org.opencontainers.image.title="MetaTrader 5 (Wine staging 11.7 + KasmVNC)" \
-      org.opencontainers.image.description="MetaTrader 5 under Wine-staging 11.7 with win11 prefix in a KasmVNC web desktop. Pinned combo defeats the MT5 false 'debugger found' popup." \
+LABEL org.opencontainers.image.title="MetaTrader 5 (Wine stable 11.0 + KasmVNC)" \
+      org.opencontainers.image.description="MetaTrader 5 under wine-stable 11.0 with win11 prefix in a KasmVNC web desktop. Perf experiment against staging 11.7." \
       org.opencontainers.image.source="https://github.com/blazysoftware/easypanel-mt5"
 
 ENV TITLE=MetaTrader5 \
@@ -36,11 +36,11 @@ RUN apt-get update \
     && dpkg --add-architecture i386 \
     && apt-get update \
     && apt-get install -y --install-recommends --allow-downgrades \
-        winehq-staging="${WINE_VERSION}" \
-        wine-staging="${WINE_VERSION}" \
-        wine-staging-amd64="${WINE_VERSION}" \
-        wine-staging-i386="${WINE_VERSION}" \
-    && apt-mark hold winehq-staging wine-staging wine-staging-amd64 wine-staging-i386 \
+        winehq-stable="${WINE_VERSION}" \
+        wine-stable="${WINE_VERSION}" \
+        wine-stable-amd64="${WINE_VERSION}" \
+        wine-stable-i386="${WINE_VERSION}" \
+    && apt-mark hold winehq-stable wine-stable wine-stable-amd64 wine-stable-i386 \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
