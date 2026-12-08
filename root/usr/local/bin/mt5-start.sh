@@ -40,6 +40,11 @@ init_prefix() {
         wineboot -i || log "WARNING: wineboot returned $?"
         log "Wine prefix created"
     fi
+    # MT5 build 6283+ (2026-10-18 update) false-detects stock Wine as a debugger
+    # unless the prefix reports Windows 11. Force win11 before anything runs.
+    wine reg add "HKCU\\Software\\Wine" /v Version /t REG_SZ /d win11 /f >/dev/null 2>&1 \
+        || winecfg -v win11 >/dev/null 2>&1 \
+        || log "WARNING: could not set prefix version to win11"
 }
 
 terminal_running() {
