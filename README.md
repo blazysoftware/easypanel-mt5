@@ -33,11 +33,13 @@ Nesta imagem:
 | `TITLE` | `MetaTrader5` | Título da página web. |
 | `MT5_CMD_OPTIONS` | *(vazio)* | Parâmetros extra passados ao `terminal64.exe` (ex.: `/portable`). |
 | `MT5_SETUP_URL` | URL oficial da MetaQuotes | Instalador do MT5 (já aponta para `https://download.mql5.com/cdn/web/metaquotes.ltd/mt5/mt5setup.exe`). |
-| `MT5_INSTALL_TIMEOUT` | `1800` | Timeout (segundos) da instalação silenciosa. |
+| `MT5_SETUP_WAIT` | `3600` | Tempo máximo (segundos) aguardando o usuário concluir a instalação pelo wizard gráfico. |
 
-O instalador do MT5 é baixado **apenas da URL oficial da MetaQuotes** e a
-instalação roda silenciosa (`/auto`) só quando `terminal64.exe` ainda não
-existe no volume.
+O instalador do MT5 é baixado **apenas da URL oficial da MetaQuotes**. Na
+primeira execução o script abre o **wizard gráfico do instalador no desktop** —
+a instalação é concluída manualmente, clicando no wizard (estilo tutorial em
+vídeo). Nos próximos boots, com `terminal64.exe` já presente no volume, o
+terminal inicia direto.
 
 ## Portas
 

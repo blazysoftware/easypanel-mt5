@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # image: MetaTrader 5 on Wine 10 + KasmVNC, target: linuxserver baseimage-kasmvnc (Debian bookworm)
 # platform pinned: WineHQ ships amd64/i386 debs for bookworm only (no arm64)
+# hadolint ignore=DL3029
 FROM --platform=linux/amd64 ghcr.io/linuxserver/baseimage-kasmvnc:debianbookworm
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -18,7 +19,7 @@ ENV TITLE=MetaTrader5 \
     WINEDEBUG=-all \
     WINEDLLOVERRIDES=mscoree,mshtml= \
     MT5_SETUP_URL=https://download.mql5.com/cdn/web/metaquotes.ltd/mt5/mt5setup.exe \
-    MT5_INSTALL_TIMEOUT=1800
+    MT5_SETUP_WAIT=3600
 
 # --install-recommends on wine is intentional: it pulls fonts-wine, needed for MT5 text rendering
 # hadolint ignore=DL3008,DL3015
