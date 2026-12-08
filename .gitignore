@@ -1,0 +1,15 @@
+# segredos — nunca commitar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# volume/prefixo do wine e dados do terminal
+config/
+mt5setup.exe
+*.log
+
+# SO/editor
+.DS_Store
+Thumbs.db

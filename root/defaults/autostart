@@ -1,0 +1,1 @@
+/usr/local/bin/mt5-start.sh > /config/mt5.log 2>&1 &
