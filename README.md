@@ -6,21 +6,32 @@ navegador, com **Wine 10.0.0.0 fixado** e volume persistente em `/config`.
 Base: `ghcr.io/linuxserver/baseimage-kasmvnc:debianbookworm` (desktop KasmVNC,
 mesma base da referência [gmag11/MetaTrader5-Docker-Image](https://github.com/gmag11/MetaTrader5-Docker-Image), MIT).
 
-## Por que o Wine é fixado na 10
+## Por que o Wine é fixado em staging 11.7 + prefixo win11
 
-As imagens `gmag11/metatrader5_vnc` e `hudsonventura/mt5` passaram a falhar com
-o popup **"A debugger has been found running in your system"** depois que o
-repo do WineHQ liberou o Wine 11 como `wine-stable` — o MT5 detecta o Wine 11
-como depurador. A solução conhecida é usar Wine 10.
+O MT5 tem uma checagem anti-debug que gera o popup falso
+**"A debugger has been found running in your system"**. A história do problema:
+
+1. A checagem começou a falhar com o **Wine 11 estável** (início de 2026).
+   A solução da época era pinar o Wine 10 — era o que este projeto fazia.
+2. O **update do MT5 de 18/10/2026 ampliou a checagem**: builds novos do
+   terminal instalado a partir dessa data marcam Wine 9, 10 e 11 estável
+   como debugger também (thread oficial:
+   [mql5.com/en/forum/518725](https://www.mql5.com/en/forum/518725)).
+3. A própria MetaQuotes corrigiu o falso positivo no pacote macOS, exigindo
+   os perfis **Wine 11.7 + Windows 11** (build 6283). No Linux, a orientação
+   oficial deles (fevereiro/2026) é usar **wine-staging 11.1+ com prefixo
+   Windows 11** ([mql5.com/en/forum/503128](https://www.mql5.com/en/forum/503128)).
 
 Nesta imagem:
 
-- O Wine é instalado com versão exata: `wine-stable 10.0.0.0~bookworm-1`
-  (última 10.x estável do repo do WineHQ).
-- Os pacotes ficam **retidos** com `apt-mark hold`, então nenhum
-  `apt upgrade` dentro do container puxa o Wine 11.
-- Para atualizar a versão do Wine de propósito, mude `WINE_VERSION` no
-  `Dockerfile` (mas **não** suba para 11.x — o popup volta).
+- Wine fixado em `winehq-staging 11.7~bookworm-1` (mesma versão do perfil
+  oficial da MetaQuotes), com `apt-mark hold` contra upgrades.
+- O script força `Version=win11` no prefixo antes de qualquer programa rodar.
+- O prefixo fica em `/config/.wine-w11` — novo por Wine novo, sem herança
+  de estado antigo.
+
+Print do popup que este combo elimina:
+![popup de debugger do MT5 sob Wine de estoque](docs/debugger-popup.png)
 
 ## Variáveis de ambiente
 
@@ -33,7 +44,7 @@ Nesta imagem:
 | `TITLE` | `MetaTrader5` | Título da página web. |
 | `MT5_CMD_OPTIONS` | *(vazio)* | Parâmetros extra passados ao `terminal64.exe` (ex.: `/portable`). |
 | `MT5_SETUP_URL` | URL oficial da MetaQuotes | Instalador do MT5 (já aponta para `https://download.mql5.com/cdn/web/metaquotes.ltd/mt5/mt5setup.exe`). |
-| `MT5_SETUP_WAIT` | `3600` | Tempo máximo (segundos) aguardando o usuário concluir a instalação pelo wizard gráfico. |
+| `MT5_SETUP_WAIT` | `3600` | Tempo máximo (s) aguardando o usuário concluir a instalação pelo wizard. |
 
 O instalador do MT5 é baixado **apenas da URL oficial da MetaQuotes**. Na
 primeira execução o script abre o **wizard gráfico do instalador no desktop** —
@@ -99,10 +110,10 @@ docker compose up -d --build
 ## Verificação
 
 ```bash
-# versão do Wine dentro do container (deve imprimir wine-10.0.0.0)
+# versão do Wine dentro do container (deve imprimir wine-11.7)
 docker run --rm mt5-wine10:latest wine --version
 
-# pacotes retidos (hold), nenhum em versão 11
+# pacotes retidos (hold), nenhum em outra versão
 docker run --rm mt5-wine10:latest apt-mark showhold
 ```
 
@@ -111,9 +122,11 @@ aberto no navegador) — confirmar no primeiro deploy no Easypanel.
 
 ## Solução de problemas
 
-- **Popup de debugger**: só deve ocorrer com Wine 11+. Confirme com
-  `wine --version` (deve ser `wine-10.0.0.0`). Se ocorrer com a 10.x, capture
-  o `/config/mt5.log` e reavalie.
+- **Popup de debugger**: deve ocorrer apenas com Wine fora do perfil
+  (estável 9/10/11 ou staging < 11.1) ou com prefixo sem `win11`. Confirme
+  `wine --version` (= `wine-11.7`) e a chave
+  `HKCU\Software\Wine\Version` = `win11`. Se aparecer mesmo assim, capture
+  `/config/mt5.log` e reavalie o `WINE_VERSION` no `Dockerfile`.
 - **Instalação não termina**: veja `docker logs` e `/config/mt5.log`; apague o
   volume `/config` para forçar reinstall limpo (perde login de corretora).
 - **Login da corretora**: é feito na interface do MT5 pelo desktop web, com
