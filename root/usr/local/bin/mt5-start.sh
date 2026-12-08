@@ -51,6 +51,12 @@ terminal_running() {
     pgrep -f "terminal64" >/dev/null 2>&1
 }
 
+# wine runs niced: when MT5 redraws a heavy chart (e.g. XAUUSD full history)
+# the CPU storm must never starve the X server, or the desktop freezes
+run_wine() {
+    nice -n 10 "$@"
+}
+
 open_installer_and_wait() {
     if [ ! -f "$MT5_SETUP" ]; then
         log "downloading MT5 installer from MetaQuotes"
@@ -58,7 +64,7 @@ open_installer_and_wait() {
     fi
     log "opening MT5 installer wizard on the desktop"
     log "ACTION NEEDED: complete the install inside the wizard (like the video). This waits ${MT5_SETUP_WAIT}s for terminal64.exe."
-    wine "$MT5_SETUP" &
+    run_wine wine "$MT5_SETUP" &
     local waited=0
     while [ ! -f "$MT5_BIN" ]; do
         if [ "$waited" -ge "$MT5_SETUP_WAIT" ]; then
@@ -74,7 +80,6 @@ open_installer_and_wait() {
     rm -f "$MT5_SETUP"
     return 0
 }
-
 wait_for_display
 init_prefix
 
@@ -90,7 +95,7 @@ log "starting MetaTrader 5${MT5_CMD_OPTIONS:+ ($MT5_CMD_OPTIONS)}"
 # shellcheck disable=SC2086
 while true; do
     if ! terminal_running; then
-        wine "$MT5_BIN" $MT5_CMD_OPTIONS
+        run_wine wine "$MT5_BIN" $MT5_CMD_OPTIONS
         log "terminal64.exe exited with code $?, respawning in 5s"
         sleep 5
     fi
